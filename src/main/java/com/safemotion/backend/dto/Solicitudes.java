@@ -16,7 +16,7 @@ public final class Solicitudes {
     /** Lectura del wearable + sensores del teléfono (contrato de POST /api/mediciones). */
     public record Medicion(
             @NotNull @Min(30) @Max(220) Integer frecuenciaCardiaca,
-            @NotNull @DecimalMin("30.0") @DecimalMax("43.0") Double temperatura,
+            @DecimalMin("30.0") @DecimalMax("43.0") Double temperatura,   // opcional: el Pixel Watch no la mide
             @Min(0) @Max(100) Integer spo2,                 // opcional: un wearable BLE estándar no mide SpO2
             @NotNull @Min(0) Integer pasos,
             @NotNull @Min(0) Integer calorias,
