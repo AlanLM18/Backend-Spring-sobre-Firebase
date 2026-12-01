@@ -101,7 +101,8 @@ public class AtencionService {
             c.put("mensajes", total);
             c.put("ultimoMensaje", ultimo.isEmpty() ? null : ultimo.get(0).getString("texto"));
             c.put("fecha", ultimo.isEmpty() ? null : iso(ultimo.get(0).get("fecha")));
-            c.put("emergenciaAbierta", activas.stream().filter(e -> p.getId().equals(e.get("pacienteId"))).findFirst().orElse(null));
+            c.put("emergenciaAbierta", activas.stream().filter(e -> p.getId().equals(e.get("pacienteId")))
+                    .max(java.util.Comparator.comparing(e -> String.valueOf(e.get("fecha")))).orElse(null));   // la más reciente
             lista.add(c);
         }
         lista.sort(Comparator.comparing((Map<String, Object> c) -> c.get("emergenciaAbierta") == null)
@@ -120,7 +121,9 @@ public class AtencionService {
         return esperar(db.runTransaction(tx -> {
             // La consulta dentro de la transacción bloquea el resultado: otra transacción que intente lo mismo se reintenta
             for (QueryDocumentSnapshot d : tx.get(propias).get().getDocuments()) {
-                if (Reglas.activa(d.getString("estado"))) return new ResultadoSos(json(d), true);
+                var fecha = d.getTimestamp("fecha");
+                if (Reglas.vigente(d.getString("estado"), fecha == null ? null : fecha.toDate(), System.currentTimeMillis()))
+                    return new ResultadoSos(json(d), true);
             }
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("pacienteId", s.uid());

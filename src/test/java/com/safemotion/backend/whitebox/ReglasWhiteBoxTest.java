@@ -90,6 +90,16 @@ class ReglasWhiteBoxTest {
     }
 
     @Test
+    @DisplayName("Un SOS activo bloquea duplicados solo 6 h; uno viejo no impide uno nuevo")
+    void vigente() {
+        long ahora = 1_800_000_000_000L;
+        assertTrue(Reglas.vigente("CANALIZADA", new java.util.Date(ahora - 60_000), ahora));
+        assertFalse(Reglas.vigente("CANALIZADA", new java.util.Date(ahora - Reglas.VIGENCIA_SOS_MS - 1), ahora));
+        assertFalse(Reglas.vigente("ATENDIDA", new java.util.Date(ahora), ahora));
+        assertTrue(Reglas.vigente("ABIERTA", null, ahora));   // recién creado: la hora del servidor aún no llega
+    }
+
+    @Test
     @DisplayName("Mensajes: SOS con y sin signos, canalizada y atendida")
     void mensajes() {
         assertEquals("SOS: solicito ayuda de emergencia. FC 130 bpm. SpO2 89 %. Temp. 38.2 °C.", Reglas.mensajeSos(130, 89, 38.2));

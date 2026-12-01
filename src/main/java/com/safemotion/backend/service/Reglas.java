@@ -41,6 +41,13 @@ public final class Reglas {
         return esClinico(s.rol()) || (PACIENTE.equals(s.rol()) && s.uid().equals(pacienteId));
     }
 
+    /** Un SOS activo evita duplicados solo durante 6 h: uno viejo que nadie cerró no bloquea una emergencia nueva. */
+    public static final long VIGENCIA_SOS_MS = 6L * 60 * 60 * 1000;
+
+    public static boolean vigente(String estado, java.util.Date fecha, long ahoraMs) {
+        return activa(estado) && (fecha == null || ahoraMs - fecha.getTime() < VIGENCIA_SOS_MS);
+    }
+
     public static boolean activa(String estado) {
         return ABIERTA.equals(estado) || CANALIZADA.equals(estado);
     }
